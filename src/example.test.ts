@@ -5,7 +5,7 @@ import {
   Property,
   ReflectMetadataProvider,
 } from "@mikro-orm/decorators/legacy";
-import { MikroORM } from "@mikro-orm/sqlite";
+import { MikroORM } from "@mikro-orm/postgresql";
 
 @Entity()
 class User {
@@ -29,6 +29,8 @@ class User {
   view: true,
   expression: `
     WITH data AS (SELECT id, name FROM user)
+    -- comment about the view
+
     SELECT id, name FROM data
   `,
 })
@@ -44,14 +46,24 @@ let orm: MikroORM;
 
 beforeAll(async () => {
   orm = await MikroORM.init({
-    dbName: ":memory:",
+    dbName: "reproductions",
     entities: [User, UserView],
     metadataProvider: ReflectMetadataProvider,
     debug: ["query", "query-params"],
     allowGlobalContext: true, // only for testing
   });
-  await orm.schema.refresh();
-  await orm.schema.clear();
+
+  // This fails because of the comment (generated SQL stops after the comment)
+  await orm.schema.update();
+
+  // // So does this (the create) (generated SQL stops after the comment)
+  await orm.schema.drop();
+  await orm.schema.create();
+
+  // So does this, but the SQL it generates is different
+  // from the first two methods (generated SQL does not stop after the comment)
+  await orm.schema.drop();
+  await orm.em.execute(await orm.schema.getCreateSchemaSQL());
 });
 
 afterAll(async () => {
