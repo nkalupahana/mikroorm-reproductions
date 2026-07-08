@@ -31,25 +31,19 @@ let orm = await MikroORM.init({
   allowGlobalContext: true, // only for testing
 });
 
-afterAll(async () => {
-  await orm.close(true);
-});
+// When not using a class, it's fine
+const kysely = orm.em.getKysely();
+kysely.insertInto("user").values([
+  {
+    id: 1,
+    address_id: null,
+  },
+]);
 
-test("basic CRUD example", async () => {
-  // When not using a class, it's fine
-  const kysely = orm.em.getKysely();
-  kysely.insertInto("user").values([
-    {
-      id: 1,
-      address_id: null,
-    },
-  ]);
-
-  // But with a class, you get a type error!
-  kysely.insertInto("user_broken").values([
-    {
-      id: 1,
-      address_id: null,
-    },
-  ]);
-});
+// But with a class, you get a type error!
+kysely.insertInto("user_broken").values([
+  {
+    id: 1,
+    address_id: null,
+  },
+]);
