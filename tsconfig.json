@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "module": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "target": "ESNext",
     "strict": true,
     "experimentalDecorators": true,
@@ -8,7 +9,5 @@
     "esModuleInterop": true,
     "types": ["vitest/globals", "node"]
   },
-  "include": [
-    "./src/**/*.ts"
-  ]
+  "include": ["./src/**/*.ts"]
 }
