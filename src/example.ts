@@ -16,22 +16,24 @@ let orm = await MikroORM.init({
   allowGlobalContext: true, // only for testing
 });
 
+const emailArray: string[] = ["test@example.com"];
+
 // emails and emailsOverrideAsString are fine,
 // but emailsOverrideAsStringArray is not (seems to believe the type is string[][])
 orm.em.create(User, {
   id: 1,
-  emails: ["test@example.com"],
-  emailsOverrideAsString: ["test@example.com"],
-  emailsOverrideAsStringArray: ["test@example.com"],
+  emails: emailArray,
+  emailsOverrideAsString: emailArray,
+  emailsOverrideAsStringArray: emailArray,
 });
 
-// emails is not fine, but both type overrides are fine
+// emails and emailsOverrideAsString are not fine, but string array is fine
 const kysely = orm.em.getKysely();
 kysely.insertInto("user").values([
   {
     id: 1,
-    emails: ["test@example.com"],
-    emailsOverrideAsString: ["test@example.com"],
-    emailsOverrideAsStringArray: ["test@example.com"],
+    emails: emailArray,
+    emails_override_as_string: emailArray,
+    emails_override_as_string_array: emailArray,
   },
 ]);
