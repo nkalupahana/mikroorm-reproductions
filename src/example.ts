@@ -1,49 +1,37 @@
 import { defineEntity, MikroORM, p } from "@mikro-orm/postgresql";
 
-const Address = defineEntity({
-  name: "Address",
-  properties: {
-    id: p.uuid().primary(),
-  },
-});
-
 const User = defineEntity({
   name: "User",
   properties: {
     id: p.integer().primary(),
-    address: () => p.manyToOne(Address).nullable(),
+    emails: p.text().array(),
+    emailsOverrideAsString: p.text().array().$type<string>(),
+    emailsOverrideAsStringArray: p.text().array().$type<string[]>(),
   },
 });
-
-const UserBrokenSchema = defineEntity({
-  name: "UserBroken",
-  properties: {
-    id: p.integer().primary(),
-    address: () => p.manyToOne(Address).nullable(),
-  },
-});
-export class UserBroken extends UserBrokenSchema.class {}
-UserBrokenSchema.setClass(UserBroken);
 
 let orm = await MikroORM.init({
-  entities: [User, Address, UserBroken],
+  entities: [User],
   debug: ["query", "query-params"],
   allowGlobalContext: true, // only for testing
 });
 
-// When not using a class, it's fine
+// emails and emailsOverrideAsString are fine,
+// but emailsOverrideAsStringArray is not (seems to believe the type is string[][])
+orm.em.create(User, {
+  id: 1,
+  emails: ["test@example.com"],
+  emailsOverrideAsString: ["test@example.com"],
+  emailsOverrideAsStringArray: ["test@example.com"],
+});
+
+// emails is not fine, but both type overrides are fine
 const kysely = orm.em.getKysely();
 kysely.insertInto("user").values([
   {
     id: 1,
-    address_id: null,
-  },
-]);
-
-// But with a class, you get a type error!
-kysely.insertInto("user_broken").values([
-  {
-    id: 1,
-    address_id: null,
+    emails: ["test@example.com"],
+    emailsOverrideAsString: ["test@example.com"],
+    emailsOverrideAsStringArray: ["test@example.com"],
   },
 ]);
