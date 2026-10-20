@@ -1,13 +1,11 @@
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
-import { User } from "./src/entities/user";
+import { Event } from "./src/entities/event";
 import { Migrator } from "@mikro-orm/migrations";
-import { Matview } from "./src/entities/matview";
-import { View } from "./src/entities/view";
 
 const config = {
   driver: PostgreSqlDriver,
   dbName: "postgres",
-  entities: [User, Matview, View],
+  entities: [Event],
   debug: ["query", "query-params"],
   allowGlobalContext: true,
   extensions: [Migrator],
